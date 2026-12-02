@@ -392,50 +392,56 @@ $('#usePhoto').onclick = () => {
     () => toConfirm('', state.shot, replace)); // 뒤로 가면 사진 확인 화면
 };
 
-/* ───────── 지도: OpenStreetMap 타일 (Leaflet, API 키 불필요) ───────── */
+/* ───────── 지도: OpenFreeMap 벡터 지도 + 앱 색상 (MapLibre, API 키 불필요) ───────── */
 const PIN_C = { done: ['#0046FF', 'i-done', '해결 완료'], ing: ['#F59E0B', 'i-tool', '처리 중'], new: ['#94A3B8', 'i-flag', '접수됨'] };
-const GONGNEUNG = [37.6252, 127.0790];
+const GONGNEUNG = [127.0790, 37.6252]; // [경도, 위도]
 const PINS = [
-  { at: [37.6232, 127.0765], s: 'done', cat: '도로·교통', t: '화랑로 포트홀 보수 완료', m: '공릉동 화랑로 · 노원구 도로관리과 · 9월 8일 완료', detail: 'pothole' },
-  { at: [37.6262, 127.0812], s: 'ing', cat: '시설물', t: '공릉2동 가로등 고장 신고', m: '화랑로 51길 인근 · 노원구 도로관리과 · 9월 10일 접수', detail: 'lamp-off' },
-  { at: [37.6281, 127.0790], s: 'done', cat: '환경·쓰레기', t: '골목 무단투기 수거 완료', m: '공릉2동 주택가 · 노원구 청소행정과 · 9월 8일 완료', news: 0 },
-  { at: [37.6180, 127.0752], s: 'new', cat: '불법주정차', t: '태릉입구역 불법 주정차', m: '태릉입구역 6번 출구 · 교통지도과 배정 중 · 9월 10일 접수', detail: 'parking' },
-  { at: [37.6247, 127.0838], s: 'ing', cat: '시설물', t: '인공폭포 앞 가로등 파손', m: '공릉동 인공폭포 앞 · 노원구 도로관리과 · 9월 12일 완료 예정', detail: 'lamp-broken' },
-  { at: [37.6296, 127.0768], s: 'done', cat: '도로·교통', t: '화랑로 보도블록 교체 완료', m: '화랑로 51길 · 노원구 건설관리과 · 9월 3일 완료', news: 2 },
-  { at: [37.6225, 127.0806], s: 'new', cat: '생활안전', t: '경춘선숲길 난간 흔들림', m: '경춘선숲길 공릉구간 · 공원녹지과 배정 중 · 9월 11일 접수' },
+  { at: [127.0765, 37.6232], s: 'done', cat: '도로·교통', t: '화랑로 포트홀 보수 완료', m: '공릉동 화랑로 · 노원구 도로관리과 · 9월 8일 완료', detail: 'pothole' },
+  { at: [127.0812, 37.6262], s: 'ing', cat: '시설물', t: '공릉2동 가로등 고장 신고', m: '화랑로 51길 인근 · 노원구 도로관리과 · 9월 10일 접수', detail: 'lamp-off' },
+  { at: [127.0790, 37.6281], s: 'done', cat: '환경·쓰레기', t: '골목 무단투기 수거 완료', m: '공릉2동 주택가 · 노원구 청소행정과 · 9월 8일 완료', news: 0 },
+  { at: [127.0752, 37.6180], s: 'new', cat: '불법주정차', t: '태릉입구역 불법 주정차', m: '태릉입구역 6번 출구 · 교통지도과 배정 중 · 9월 10일 접수', detail: 'parking' },
+  { at: [127.0838, 37.6247], s: 'ing', cat: '시설물', t: '인공폭포 앞 가로등 파손', m: '공릉동 인공폭포 앞 · 노원구 도로관리과 · 9월 12일 완료 예정', detail: 'lamp-broken' },
+  { at: [127.0768, 37.6296], s: 'done', cat: '도로·교통', t: '화랑로 보도블록 교체 완료', m: '화랑로 51길 · 노원구 건설관리과 · 9월 3일 완료', news: 2 },
+  { at: [127.0806, 37.6225], s: 'new', cat: '생활안전', t: '경춘선숲길 난간 흔들림', m: '경춘선숲길 공릉구간 · 공원녹지과 배정 중 · 9월 11일 접수' },
 ];
-const TILE = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-const pinIcon = (p, size, sel) => L.divIcon({ className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2],
-  html: `<span class="lpin ${sel ? 'sel' : ''}" style="width:${size}px;height:${size}px;background:${PIN_C[p.s][0]}"><svg width="${size * .53}" height="${size * .53}"><use href="#${PIN_C[p.s][1]}"/></svg></span>` });
-function newMap(el, zoom, opts = {}) {
-  const m = L.map(el, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, ...opts }).setView(GONGNEUNG, zoom);
-  L.tileLayer(TILE, { attribution: ATTR, maxZoom: 19 }).addTo(m);
-  m.attributionControl.setPrefix(false);
-  return m;
+const styleReady = appMapStyle();
+function pinEl(p, size, onTap) {
+  // MapLibre가 바깥 요소의 transform으로 위치를 잡으므로, 확대 효과는 안쪽 원에만 건다
+  const el = document.createElement('button'); el.className = 'lpin-wrap';
+  el.innerHTML = `<span class="lpin" style="width:${size}px;height:${size}px;background:${PIN_C[p.s][0]}"><svg width="${size * .53}" height="${size * .53}"><use href="#${PIN_C[p.s][1]}"/></svg></span>`;
+  el.addEventListener('click', e => { e.stopPropagation(); onTap(); }); return el;
+}
+async function newMap(container, zoom) {
+  const map = new maplibregl.Map({ container, style: await styleReady, center: GONGNEUNG, zoom, attributionControl: false, dragRotate: false, pitchWithRotate: false, scrollZoom: false });
+  map.touchZoomRotate.disableRotation();
+  map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+  // 출처 표기는 ⓘ로 접어 두고, 누르면 펼쳐진다
+  map.on('load', () => map.getContainer().querySelectorAll('.maplibregl-compact-show').forEach(x => x.classList.remove('maplibregl-compact-show')));
+  return map;
 }
 // 홈 하단 이슈 지도
-let homeMap = null;
-function initHomeMap() {
-  if (homeMap) return homeMap.invalidateSize();
-  homeMap = newMap('homeMap', 15);
-  PINS.forEach((p, i) => L.marker(p.at, { icon: pinIcon(p, 34) }).addTo(homeMap).on('click', () => { pendingPin = i; go('mapfull'); }));
+let homeMap = null, homeBusy = false;
+async function initHomeMap() {
+  if (homeMap) return homeMap.resize(); if (homeBusy) return; homeBusy = true;
+  homeMap = await newMap('homeMap', 14.6);
+  PINS.forEach((p, i) => new maplibregl.Marker({ element: pinEl(p, 34, () => { pendingPin = i; go('mapfull'); }) }).setLngLat(p.at).addTo(homeMap));
 }
 document.querySelectorAll('[data-hz]').forEach(b => b.onclick = () => homeMap && (b.dataset.hz > 0 ? homeMap.zoomIn() : homeMap.zoomOut()));
 // 지도 전체보기 (02 기본 · 03 핀 선택 · 04 이동 중)
-let fullMap = null, markers = [], mapF = '전체', pinSel = -1, pendingPin = -1;
+let fullMap = null, markers = [], mapF = '전체', pinSel = -1, pendingPin = -1, fullBusy = null;
 const sameDone = new Set();
 function initFullMap() {
-  if (fullMap) return fullMap.invalidateSize();
-  fullMap = newMap('fullMap', 16);
-  markers = PINS.map((p, i) => L.marker(p.at, { icon: pinIcon(p, 38) }).addTo(fullMap).on('click', e => { L.DomEvent.stopPropagation(e); selectPin(i); }));
-  fullMap.on('click', () => selectPin(-1));
-  fullMap.on('dragstart', () => { selectPin(-1); $('#moving').classList.add('on'); $('#research').classList.remove('on'); });
-  fullMap.on('moveend', () => { if ($('#moving').classList.contains('on')) { $('#moving').classList.remove('on'); $('#research').classList.add('on'); } });
+  if (fullMap) { fullMap.resize(); return Promise.resolve(); }
+  return fullBusy || (fullBusy = (async () => {
+    fullMap = await newMap('fullMap', 15.6);
+    markers = PINS.map((p, i) => new maplibregl.Marker({ element: pinEl(p, 38, () => selectPin(i)) }).setLngLat(p.at).addTo(fullMap));
+    fullMap.on('click', () => selectPin(-1));
+    fullMap.on('dragstart', () => { selectPin(-1); $('#moving').classList.add('on'); $('#research').classList.remove('on'); });
+    fullMap.on('moveend', () => { if ($('#moving').classList.contains('on')) { $('#moving').classList.remove('on'); $('#research').classList.add('on'); } });
+  })());
 }
 function drawMap() {
-  markers.forEach((mk, i) => { const show = mapF === '전체' || PIN_C[PINS[i].s][2] === mapF;
-    show ? mk.addTo(fullMap) : mk.remove(); mk.setIcon(pinIcon(PINS[i], 38, i === pinSel)); });
+  markers.forEach((mk, i) => { const el = mk.getElement(); el.style.display = mapF === '전체' || PIN_C[PINS[i].s][2] === mapF ? '' : 'none'; el.firstChild.classList.toggle('sel', i === pinSel); });
   $('#mfilters').innerHTML = [['전체'], ['해결 완료', '#0046FF'], ['처리 중', '#F59E0B'], ['접수됨', '#94A3B8']].map(([f, c]) => `<button class="${f === mapF ? 'on' : ''}" data-mf="${f}">${c ? `<i style="background:${c}"></i>` : ''}${f}</button>`).join('');
   const shown = PINS.filter(p => mapF === '전체' || PIN_C[p.s][2] === mapF).length;
   $('#mstripT').textContent = mapF === '전체' ? '이 지역 이슈 18건 · 해결 12건' : `이 지역 ${mapF} 이슈 ${shown}건`;
@@ -450,15 +456,18 @@ function selectPin(i) {
   $('#psTitle').textContent = p.t; $('#psMeta').textContent = p.m;
   $('#psSame').textContent = sameDone.has(i) ? '함께 알렸어요' : '같은 문제 알리기';
   sh.classList.add('on'); $('#mstrip').classList.add('off'); $('#mapfull').classList.add('mtoast-up');
-  fullMap.panTo(p.at, { animate: true });
+  fullMap.easeTo({ center: p.at, offset: [0, -90], duration: 400 }); // 아래 시트에 가리지 않게 살짝 위로
 }
 $('#mfilters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { mapF = b.dataset.mf; selectPin(-1); } });
-document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => b.dataset.z > 0 ? fullMap.zoomIn() : fullMap.zoomOut());
+document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => fullMap && (b.dataset.z > 0 ? fullMap.zoomIn() : fullMap.zoomOut()));
+let meDot = null;
 $('#mhome').onclick = () => {
-  const home = () => { fullMap.flyTo(GONGNEUNG, 16); toast('공릉2동으로 이동했어요'); };
+  const home = () => { fullMap.flyTo({ center: GONGNEUNG, zoom: 15.6 }); toast('공릉2동으로 이동했어요'); };
   if (!navigator.geolocation) return home();
-  navigator.geolocation.getCurrentPosition(pos => { const ll = [pos.coords.latitude, pos.coords.longitude];
-    fullMap.flyTo(ll, 16); L.circleMarker(ll, { radius: 7, color: '#FAFDFF', weight: 3, fillColor: '#0046FF', fillOpacity: 1 }).addTo(fullMap); toast('내 위치로 이동했어요'); }, home, { timeout: 5000 });
+  navigator.geolocation.getCurrentPosition(pos => { const ll = [pos.coords.longitude, pos.coords.latitude];
+    fullMap.flyTo({ center: ll, zoom: 16 });
+    if (!meDot) { const d = document.createElement('span'); d.className = 'medot'; meDot = new maplibregl.Marker({ element: d }).setLngLat(ll).addTo(fullMap); } else meDot.setLngLat(ll);
+    toast('내 위치로 이동했어요'); }, home, { timeout: 5000 });
 };
 $('#research').onclick = () => { $('#research').classList.remove('on'); toast('이 지역 이슈를 다시 찾았어요'); };
 $('#psSame').onclick = () => { if (sameDone.has(pinSel)) { sameDone.delete(pinSel); $('#psSame').textContent = '같은 문제 알리기'; return; }
@@ -466,7 +475,7 @@ $('#psSame').onclick = () => { if (sameDone.has(pinSel)) { sameDone.delete(pinSe
 $('#psMore').onclick = () => { const p = PINS[pinSel]; if (p.detail) openDetail(p.detail); else openNews(p.news || 0); };
 $('#mq').addEventListener('change', () => { const q = $('#mq').value.trim(); if (!q) return;
   fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=kr&q=${encodeURIComponent(q)}`).then(r => r.json())
-    .then(r => { if (!r[0]) return toast('찾는 곳이 없어요'); fullMap.flyTo([+r[0].lat, +r[0].lon], 16); $('#mq').blur(); })
+    .then(r => { if (!r[0]) return toast('찾는 곳이 없어요'); fullMap.flyTo({ center: [+r[0].lon, +r[0].lat], zoom: 16 }); $('#mq').blur(); })
     .catch(() => toast('검색하지 못했어요')); });
 
 /* ───────── 전체 서비스 · 최근 활동 ───────── */
@@ -492,7 +501,7 @@ $('#recents').addEventListener('click', e => { const b = e.target.closest('.rcar
   else if (mine.find(m => m.id === k)) openDetail(k); else toConfirm(t); });
 
 const _enter2 = onEnter;
-onEnter = id => { _enter2(id); if (id === 'home') setTimeout(initHomeMap, 60); if (id === 'mapfull') setTimeout(() => { initFullMap(); fullMap.setView(GONGNEUNG, 16); selectPin(pendingPin); pendingPin = -1; }, 60); };
+onEnter = id => { _enter2(id); if (id === 'home') setTimeout(initHomeMap, 60); if (id === 'mapfull') setTimeout(async () => { await initFullMap(); fullMap.jumpTo({ center: GONGNEUNG, zoom: 15.6 }); selectPin(pendingPin); pendingPin = -1; }, 60); };
 
 /* ───────── 우리동네 소식 ───────── */
 const NEWS = [
