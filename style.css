@@ -790,9 +790,13 @@ html.hc { filter: contrast(1.18) saturate(1.1); }
 .hzoom { position: absolute; top: 12px; right: 12px; z-index: 500; border-radius: 12px; overflow: hidden; background: var(--bg-card); display: flex; flex-direction: column; gap: 1px; box-shadow: 0 2px 8px rgba(0,24,61,.12); }
 .hzoom button { width: 44px; height: 44px; display: grid; place-items: center; background: var(--bg-card); }
 .hhint { position: absolute; left: 12px; bottom: 12px; z-index: 500; padding: 7px 12px; border-radius: 999px; background: var(--bg-card); font-size: 12px; font-weight: 600; color: var(--text-2); pointer-events: none; box-shadow: 0 2px 8px rgba(0,24,61,.1); }
-.lpin { display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--bg-card); color: var(--bg-card); box-shadow: 0 2px 6px rgba(0,24,61,.3); box-sizing: border-box; transition: transform .2s; }
-.lpin.sel { transform: scale(1.37); box-shadow: 0 0 0 10px rgba(245,158,11,.22), 0 2px 6px rgba(0,24,61,.3); }
+.mappin { display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--bg-card); color: var(--bg-card); box-shadow: 0 2px 6px rgba(0,24,61,.3); box-sizing: border-box; transition: transform .2s; }
+.mappin.sel { transform: scale(1.37); box-shadow: 0 0 0 10px rgba(245,158,11,.22), 0 2px 6px rgba(0,24,61,.3); }
 .maplibregl-ctrl-attrib { font-size: 9px; }
 #mapfull .maplibregl-ctrl-bottom-right { bottom: calc(96px + env(safe-area-inset-bottom) / var(--z)); }
-.lpin-wrap { padding: 0; cursor: pointer; }
+.mappin-wrap { padding: 0; cursor: pointer; }
 .medot { width: 18px; height: 18px; border-radius: 50%; background: var(--primary); border: 3px solid var(--bg-card); box-shadow: 0 0 0 8px rgba(0,70,255,.18); }
+/* 핀: 바깥 버튼이 크기를 잡고, 안쪽 원이 꽉 채운 뒤 아이콘을 정중앙에 */
+.mappin-wrap { display: block; padding: 0; line-height: 0; }
+.mappin-wrap .mappin { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.mappin-wrap .mappin svg { display: block; flex: none; }

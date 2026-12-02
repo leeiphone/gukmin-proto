@@ -407,8 +407,8 @@ const PINS = [
 const styleReady = appMapStyle();
 function pinEl(p, size, onTap) {
   // MapLibre가 바깥 요소의 transform으로 위치를 잡으므로, 확대 효과는 안쪽 원에만 건다
-  const el = document.createElement('button'); el.className = 'lpin-wrap';
-  el.innerHTML = `<span class="lpin" style="width:${size}px;height:${size}px;background:${PIN_C[p.s][0]}"><svg width="${size * .53}" height="${size * .53}"><use href="#${PIN_C[p.s][1]}"/></svg></span>`;
+  const el = document.createElement('button'); el.className = 'mappin-wrap'; el.style.width = el.style.height = size + 'px';
+  el.innerHTML = `<span class="mappin" style="background:${PIN_C[p.s][0]}"><svg width="${Math.round(size * .53)}" height="${Math.round(size * .53)}"><use href="#${PIN_C[p.s][1]}"/></svg></span>`;
   el.addEventListener('click', e => { e.stopPropagation(); onTap(); }); return el;
 }
 async function newMap(container, zoom) {
