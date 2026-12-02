@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -112,7 +113,7 @@
         <button class="svc card-press" data-go="piggy"><span class="pill" style="background:#D2E0FC">포상 저금통</span><img src="img/card4.png" alt=""></button>
       </div>
       <div class="map-head"><b>우리동네 이슈 지도</b><button class="more" data-go="mapfull">전체보기</button></div>
-      <button data-go="mapfull" style="display:block"><img class="map" src="img/map.png" alt="공릉2동 이슈 지도"></button>
+      <div class="map homemap"><div id="homeMap"></div><div class="hzoom"><button data-hz="1"><svg width="24" height="24"><use href="#i-add"/></svg></button><button data-hz="-1"><svg width="24" height="24"><use href="#i-remove"/></svg></button></div><span class="hhint">지도를 끌어 주변을 둘러보세요</span></div>
       <div class="legend"><span><i style="background:#0046FF"></i>해결 완료</span><span><i style="background:#F59E0B"></i>처리 중</span><span><i style="background:#94A3B8"></i>접수됨</span></div>
     </div></div>
   </section>
@@ -293,7 +294,7 @@
 
   <!-- 02 지도 전체보기 · 03 핀 선택 · 04 이동 중 -->
   <section class="screen" id="mapfull">
-    <div class="mapwrap" id="mapwrap"><div class="mapcanvas" id="mapcanvas"></div></div>
+    <div class="mapwrap" id="fullMap"></div>
     <div class="mtop safe-top">
       <div class="mrow"><button class="mbtn" data-back><svg width="24" height="24"><use href="#i-back-ios"/></svg></button>
         <label class="msearch"><svg width="18" height="18"><use href="#i-search"/></svg><input id="mq" value="공릉2동" autocomplete="off"></label></div>
@@ -756,6 +757,7 @@
   <div class="loading" id="loading"><span class="spin"></span>민원을 보내고 있어요</div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
